@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학급 칭찬 스티커 보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#6366F1;
+    --secondary:#818CF8;
+    --cta:#F97316;
+    --text:#1E1B4B;
+    --muted:#475569;
+    --border:#C7D2FE;
+    --gold:#FBBF24;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Comic Neue', sans-serif;
+    color:var(--text);
+    background:linear-gradient(135deg,#FDF6EC 0%,#EEF2FF 100%);
+    padding:1.5rem;
+  }
+  h1,h2,h3,.heading{font-family:'Baloo 2', sans-serif;}
+  button{font-family:inherit;cursor:pointer;}
+  .wrap{max-width:1200px;margin:0 auto;}
+
+  header.app-header{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+    gap:1rem;margin-bottom:1.25rem;
+  }
+  header.app-header h1{
+    font-size:1.6rem;font-weight:700;margin:0;display:flex;align-items:center;gap:.5rem;
+  }
+  .header-actions{display:flex;gap:.5rem;flex-wrap:wrap;}
+  .btn{
+    min-height:44px;min-width:44px;padding:.5rem 1rem;border-radius:16px;border:2px solid var(--border);
+    background:#fff;color:var(--text);font-weight:700;font-size:.95rem;
+    display:inline-flex;align-items:center;gap:.4rem;transition:transform .15s ease-out, box-shadow .2s ease-out;
+    box-shadow:0 2px 0 var(--border);
+  }
+  .btn:hover{box-shadow:0 4px 10px rgba(99,102,241,.25);}
+  .btn:focus-visible{outline:3px solid var(--primary);outline-offset:2px;}
+  .btn-primary{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 2px 0 #4338CA;}
+  .btn-cta{background:var(--cta);color:#fff;border-color:var(--cta);box-shadow:0 2px 0 #C2410C;}
+  .btn-danger{background:#fff;color:#DC2626;border-color:#FCA5A5;}
+  .btn-sm{min-height:36px;padding:.35rem .7rem;font-size:.85rem;border-radius:12px;}
+
+  form#add-student-form{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+  #student-name-input{
+    flex:1;min-width:180px;min-height:44px;padding:.5rem 1rem;border-radius:16px;
+    border:2px solid var(--border);font-size:1rem;font-family:inherit;
+  }
+  #student-name-input:focus-visible{outline:3px solid var(--primary);}
+
+  .sticker-bar{
+    display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1.5rem;
+    background:#fff;border:2px solid var(--border);border-radius:20px;padding:.75rem 1rem;
+  }
+  .sticker-bar .label{font-weight:700;color:var(--muted);margin-right:.25rem;}
+  .sticker-chip{
+    min-height:44px;padding:.4rem .9rem;border-radius:16px;border:2px solid var(--border);
+    background:#F8FAFF;font-size:1.3rem;display:inline-flex;align-items:center;gap:.35rem;
+    transition:transform .15s ease-out, background .2s;
+  }
+  .sticker-chip .chip-label{font-size:.8rem;font-family:'Comic Neue',sans-serif;font-weight:700;color:var(--muted);}
+  .sticker-chip.active{background:var(--secondary);border-color:var(--primary);transform:scale(1.06);}
+  .sticker-chip.active .chip-label{color:#fff;}
+  .sort-wrap{margin-left:auto;display:flex;align-items:center;gap:.5rem;}
+  #sort-select{min-height:44px;border-radius:14px;border:2px solid var(--border);padding:.3rem .6rem;font-family:inherit;font-size:.9rem;}
+
+  #empty-state{
+    text-align:center;padding:3rem 1rem;color:var(--muted);
+  }
+  #empty-state .big-icon{font-size:3rem;display:block;margin-bottom:.5rem;}
+
+  #student-grid{
+    display:grid;grid-template-columns:repeat(auto-fill, minmax(220px,1fr));gap:1.25rem;
+  }
+  .student-card{
+    position:relative;border-radius:24px;padding:1.1rem;border:2px solid transparent;
+    box-shadow:0 4px 0 rgba(0,0,0,.06), 0 8px 18px rgba(30,27,75,.08);
+    transition:box-shadow .2s ease-out, transform .15s ease-out;
+    cursor:pointer;
+  }
+  .student-card:hover{box-shadow:0 6px 0 rgba(0,0,0,.08), 0 12px 24px rgba(30,27,75,.15);}
+  .student-card:focus-visible{outline:3px solid var(--primary);outline-offset:2px;}
+  .student-card.goal-reached{border-color:var(--gold);}
+  .card-top{display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem;}
+  .avatar{
+    width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:1.1rem;font-family:'Baloo 2',sans-serif;color:var(--text);
+    background:rgba(255,255,255,.7);flex-shrink:0;
+  }
+  .student-name{font-weight:700;font-size:1.15rem;flex:1;word-break:break-all;}
+  .delete-btn{
+    background:transparent;border:none;min-height:32px;min-width:32px;font-size:1rem;color:var(--muted);
+    border-radius:8px;
+  }
+  .delete-btn:hover{background:rgba(220,38,38,.12);color:#DC2626;}
+  .sticker-count-badge{
+    display:inline-flex;align-items:center;gap:.3rem;background:#fff;border-radius:12px;
+    padding:.2rem .6rem;font-weight:700;font-family:'Baloo 2',sans-serif;font-size:1rem;margin-bottom:.6rem;
+  }
+  .goal-badge{
+    position:absolute;top:-10px;right:-6px;font-size:1.6rem;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));
+    animation:pop-badge .5s ease-out;
+  }
+  @keyframes pop-badge{from{transform:scale(0) rotate(-15deg);}to{transform:scale(1) rotate(0);}}
+  @media (prefers-reduced-motion: reduce){
+    .goal-badge{animation:none;}
+    .sticker-pop{animation:none !important;}
+  }
+  .mini-stickers{display:flex;flex-wrap:wrap;gap:.25rem;min-height:1.6rem;}
+  .mini-stickers span{font-size:1.15rem;}
+  .mini-more{font-size:.8rem;color:var(--muted);align-self:center;}
+
+  .sticker-pop{animation:sticker-pop .25s ease-out;}
+  @keyframes sticker-pop{
+    0%{transform:scale(0);opacity:0;}
+    60%{transform:scale(1.3);opacity:1;}
+    100%{transform:scale(1);}
+  }
+
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(30,27,75,.45);display:flex;align-items:center;justify-content:center;
+    padding:1rem;z-index:50;
+  }
+  .modal-overlay.hidden{display:none;}
+  .modal{
+    background:#fff;border-radius:24px;max-width:420px;width:100%;padding:1.5rem;
+    max-height:85vh;overflow-y:auto;
+  }
+  .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+  .modal-header h2{margin:0;font-size:1.3rem;}
+  .close-btn{min-height:36px;min-width:36px;border:none;background:#F1F5F9;border-radius:10px;font-size:1.1rem;}
+  .breakdown-row{display:flex;align-items:center;gap:.6rem;padding:.4rem 0;border-bottom:1px solid #F1F5F9;}
+  .breakdown-row .icon{font-size:1.3rem;width:1.8rem;}
+  .breakdown-row .cnt{font-weight:700;font-family:'Baloo 2',sans-serif;margin-left:auto;}
+  .modal-actions{display:flex;gap:.5rem;margin-top:1.25rem;flex-wrap:wrap;}
+
+  #confetti-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60;}
+  .confetti-piece{position:absolute;top:-2rem;font-size:1.5rem;animation:confetti-fall 1.2s ease-in forwards;}
+  @keyframes confetti-fall{to{transform:translateY(100vh) rotate(360deg);opacity:0;}}
+
+  #import-file-input{display:none;}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="app-header">
+    <h1>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.6 6.8L12 16.9 5.8 20.4l1.6-6.8L2.2 9l6.9-.7L12 2z" fill="#FBBF24"/></svg>
+      학급 칭찬 스티커 보드
+    </h1>
+    <div class="header-actions">
+      <button type="button" class="btn" data-action="export-json" data-testid="export-btn">내보내기</button>
+      <button type="button" class="btn" data-action="trigger-import" data-testid="import-btn">가져오기</button>
+      <input type="file" id="import-file-input" data-testid="import-file-input" accept="application/json">
+      <button type="button" class="btn btn-danger" data-action="reset-all" data-testid="reset-all-btn">전체 리셋</button>
+    </div>
+  </header>
+
+  <form id="add-student-form" data-testid="add-student-form">
+    <label for="student-name-input" class="visually-hidden">학생 이름</label>
+    <input type="text" id="student-name-input" data-testid="student-name-input" placeholder="학생 이름을 입력하세요" maxlength="20" autocomplete="off">
+    <button type="submit" class="btn btn-primary" data-testid="add-student-btn">+ 학생 추가</button>
+  </form>
+
+  <div class="sticker-bar" id="sticker-bar" data-testid="sticker-bar">
+    <span class="label">부여할 스티커:</span>
+    <div id="sticker-chip-list" data-testid="sticker-chip-list"></div>
+    <div class="sort-wrap">
+      <label for="sort-select" class="visually-hidden">정렬</label>
+      <select id="sort-select" data-testid="sort-select">
+        <option value="count">스티커 많은 순</option>
+        <option value="name">이름순</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="empty-state" data-testid="empty-state" style="display:none;">
+    <span class="big-icon">🌈</span>
+    <p>아직 학생이 없어요. 첫 학생을 추가해보세요!</p>
+  </div>
+
+  <div id="student-grid" data-testid="student-grid"></div>
+</div>
+
+<div class="modal-overlay hidden" id="detail-modal-overlay" data-testid="detail-modal-overlay">
+  <div class="modal" id="detail-modal" data-testid="detail-modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h2 id="detail-modal-name" data-testid="detail-modal-name"></h2>
+      <button type="button" class="close-btn" data-action="close-modal" aria-label="닫기">✕</button>
+    </div>
+    <div id="detail-modal-breakdown" data-testid="detail-modal-breakdown"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-sm btn-danger" data-action="reset-student" data-testid="reset-student-btn">이 학생 스티커 리셋</button>
+    </div>
+  </div>
+</div>
+
+<div id="confetti-layer" data-testid="confetti-layer"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "praiseBoardState_v1";
+  var STICKER_TYPES = [
+    { key: "star", emoji: "⭐", label: "별" },
+    { key: "heart", emoji: "❤️", label: "하트" },
+    { key: "thumb", emoji: "👍", label: "엄지척" },
+    { key: "trophy", emoji: "🏆", label: "트로피" },
+    { key: "party", emoji: "🎉", label: "파티" }
+  ];
+  var PASTELS = ["#FDE2E4", "#E2F0CB", "#CDE7F0", "#FFF1BA", "#E0D4F7", "#FFDAB9"];
+  var GOAL_COUNT = 10;
+
+  var state = {
+    students: [],
+    activeSticker: null,
+    sort: "count",
+    detailStudentId: null
+  };
+
+  function uid() {
+    return "s_" + Math.random().toString(36).slice(2, 10) + "_" + state.students.length;
+  }
+
+  function emptyCounts() {
+    var c = {};
+    STICKER_TYPES.forEach(function (t) { c[t.key] = 0; });
+    return c;
+  }
+
+  function totalOf(student) {
+    return STICKER_TYPES.reduce(function (sum, t) { return sum + (student.counts[t.key] || 0); }, 0);
+  }
+
+  function stickerMeta(key) {
+    return STICKER_TYPES.filter(function (t) { return t.key === key; })[0];
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        students: state.students,
+        sort: state.sort
+      }));
+    } catch (e) { /* storage full or unavailable: ignore */ }
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.students)) {
+        state.students = parsed.students;
+        state.sort = parsed.sort === "name" ? "name" : "count";
+      }
+    } catch (e) { /* ignore corrupt data */ }
+  }
+
+  function sortedStudents() {
+    var list = state.students.slice();
+    if (state.sort === "name") {
+      list.sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
+    } else {
+      list.sort(function (a, b) { return totalOf(b) - totalOf(a); });
+    }
+    return list;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function initials(name) {
+    return name.trim().slice(0, 2);
+  }
+
+  function renderStickerBar() {
+    var html = STICKER_TYPES.map(function (t) {
+      var active = state.activeSticker === t.key ? " active" : "";
+      return '<button type="button" class="sticker-chip' + active + '" data-action="select-sticker" data-sticker="' + t.key +
+        '" data-testid="sticker-chip-' + t.key + '" aria-pressed="' + (state.activeSticker === t.key) + '">' +
+        '<span aria-hidden="true">' + t.emoji + '</span><span class="chip-label">' + t.label + '</span></button>';
+    }).join("");
+    document.getElementById("sticker-chip-list").innerHTML = html;
+    document.getElementById("sort-select").value = state.sort;
+  }
+
+  function renderMiniStickers(student) {
+    var recent = student.recent || [];
+    var shown = recent.slice(-12);
+    var extra = recent.length - shown.length;
+    var html = shown.map(function (key) {
+      var m = stickerMeta(key);
+      return "<span aria-hidden=\"true\">" + (m ? m.emoji : "") + "</span>";
+    }).join("");
+    if (extra > 0) html += '<span class="mini-more">+' + extra + '</span>';
+    return html;
+  }
+
+  function renderStudentCard(student) {
+    var total = totalOf(student);
+    var colorIndex = state.students.indexOf(student) % PASTELS.length;
+    if (colorIndex < 0) colorIndex = 0;
+    var goalReached = total >= GOAL_COUNT;
+    return '<div class="student-card' + (goalReached ? " goal-reached" : "") + '" style="background:' + PASTELS[colorIndex] +
+      '" data-action="student-card" data-id="' + student.id + '" data-testid="student-card-' + student.id +
+      '" tabindex="0" role="button" aria-label="' + escapeHtml(student.name) + ' 카드">' +
+      (goalReached ? '<span class="goal-badge" data-testid="goal-badge-' + student.id + '" aria-hidden="true">👑</span>' : "") +
+      '<div class="card-top">' +
+      '<div class="avatar">' + escapeHtml(initials(student.name)) + '</div>' +
+      '<div class="student-name" data-testid="student-name-' + student.id + '">' + escapeHtml(student.name) + '</div>' +
+      '<button type="button" class="delete-btn" data-action="delete-student" data-id="' + student.id +
+      '" data-testid="delete-student-btn-' + student.id + '" aria-label="' + escapeHtml(student.name) + ' 삭제">🗑</button>' +
+      '</div>' +
+      '<div class="sticker-count-badge" data-testid="sticker-count-' + student.id + '">🏅 ' + total + '개</div>' +
+      '<div class="mini-stickers" data-testid="mini-stickers-' + student.id + '">' + renderMiniStickers(student) + '</div>' +
+      '</div>';
+  }
+
+  function renderGrid() {
+    var grid = document.getElementById("student-grid");
+    var emptyState = document.getElementById("empty-state");
+    var list = sortedStudents();
+    if (list.length === 0) {
+      grid.innerHTML = "";
+      emptyState.style.display = "block";
+      return;
+    }
+    emptyState.style.display = "none";
+    grid.innerHTML = list.map(renderStudentCard).join("");
+  }
+
+  function renderDetailModal() {
+    var overlay = document.getElementById("detail-modal-overlay");
+    if (!state.detailStudentId) {
+      overlay.classList.add("hidden");
+      return;
+    }
+    var student = findStudent(state.detailStudentId);
+    if (!student) {
+      overlay.classList.add("hidden");
+      return;
+    }
+    overlay.classList.remove("hidden");
+    document.getElementById("detail-modal-name").textContent = student.name + " 님의 스티커";
+    var rows = STICKER_TYPES.map(function (t) {
+      var count = student.counts[t.key] || 0;
+      return '<div class="breakdown-row" data-testid="breakdown-row-' + t.key + '">' +
+        '<span class="icon" aria-hidden="true">' + t.emoji + '</span><span>' + t.label + '</span>' +
+        '<span class="cnt" data-testid="breakdown-count-' + t.key + '">' + count + '</span>' +
+        '<button type="button" class="btn btn-sm" data-action="cancel-sticker" data-sticker="' + t.key +
+        '" data-testid="cancel-sticker-btn-' + t.key + '" ' + (count === 0 ? "disabled" : "") + '>취소</button>' +
+        '</div>';
+    }).join("");
+    document.getElementById("detail-modal-breakdown").innerHTML = rows;
+  }
+
+  function render() {
+    renderStickerBar();
+    renderGrid();
+    renderDetailModal();
+  }
+
+  function findStudent(id) {
+    return state.students.filter(function (s) { return s.id === id; })[0] || null;
+  }
+
+  function addStudent(name) {
+    name = (name || "").trim();
+    if (!name) return null;
+    var student = { id: uid(), name: name, counts: emptyCounts(), recent: [] };
+    state.students.push(student);
+    save();
+    render();
+    return student.id;
+  }
+
+  function deleteStudent(id) {
+    state.students = state.students.filter(function (s) { return s.id !== id; });
+    if (state.detailStudentId === id) state.detailStudentId = null;
+    save();
+    render();
+  }
+
+  function spawnConfetti() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var layer = document.getElementById("confetti-layer");
+    var emojis = ["🎉", "⭐", "🎊", "👑"];
+    for (var i = 0; i < 12; i++) {
+      var piece = document.createElement("span");
+      piece.className = "confetti-piece";
+      piece.textContent = emojis[i % emojis.length];
+      piece.style.left = (Math.random() * 100) + "vw";
+      piece.style.animationDelay = (Math.random() * 0.3) + "s";
+      layer.appendChild(piece);
+    }
+    setTimeout(function () { layer.innerHTML = ""; }, 1600);
+  }
+
+  function giveSticker(studentId, stickerKey) {
+    var student = findStudent(studentId);
+    if (!student || !stickerMeta(stickerKey)) return;
+    var before = totalOf(student);
+    student.counts[stickerKey] = (student.counts[stickerKey] || 0) + 1;
+    student.recent = student.recent || [];
+    student.recent.push(stickerKey);
+    var after = totalOf(student);
+    save();
+    render();
+    if (before < GOAL_COUNT && after >= GOAL_COUNT) {
+      spawnConfetti();
+    }
+  }
+
+  function cancelSticker(studentId, stickerKey) {
+    var student = findStudent(studentId);
+    if (!student || (student.counts[stickerKey] || 0) === 0) return;
+    student.counts[stickerKey] -= 1;
+    var idx = -1;
+    for (var i = student.recent.length - 1; i >= 0; i--) {
+      if (student.recent[i] === stickerKey) { idx = i; break; }
+    }
+    if (idx >= 0) student.recent.splice(idx, 1);
+    save();
+    render();
+  }
+
+  function resetStudent(studentId) {
+    var student = findStudent(studentId);
+    if (!student) return;
+    student.counts = emptyCounts();
+    student.recent = [];
+    save();
+    render();
+  }
+
+  function resetAll() {
+    state.students.forEach(function (s) {
+      s.counts = emptyCounts();
+      s.recent = [];
+    });
+    save();
+    render();
+  }
+
+  function setSort(mode) {
+    state.sort = mode === "name" ? "name" : "count";
+    save();
+    render();
+  }
+
+  function exportJson() {
+    var data = JSON.stringify({ students: state.students, sort: state.sort }, null, 2);
+    var blob = new Blob([data], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "praise-sticker-board-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function importJson(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        var parsed = JSON.parse(e.target.result);
+        if (parsed && Array.isArray(parsed.students)) {
+          state.students = parsed.students.map(function (s) {
+            return {
+              id: s.id || uid(),
+              name: s.name || "학생",
+              counts: Object.assign(emptyCounts(), s.counts || {}),
+              recent: Array.isArray(s.recent) ? s.recent : []
+            };
+          });
+          if (parsed.sort === "name" || parsed.sort === "count") state.sort = parsed.sort;
+          save();
+          render();
+        }
+      } catch (err) { /* invalid file: ignore */ }
+    };
+    reader.readAsText(file);
+  }
+
+  function handleAppClick(e) {
+    var el = e.target.closest("[data-action]");
+    if (!el) return;
+    var action = el.getAttribute("data-action");
+    var id = el.getAttribute("data-id");
+
+    if (action === "select-sticker") {
+      var key = el.getAttribute("data-sticker");
+      state.activeSticker = state.activeSticker === key ? null : key;
+      renderStickerBar();
+      return;
+    }
+    if (action === "student-card") {
+      if (state.activeSticker) {
+        giveSticker(id, state.activeSticker);
+      } else {
+        state.detailStudentId = id;
+        renderDetailModal();
+      }
+      return;
+    }
+    if (action === "delete-student") {
+      var student = findStudent(id);
+      var ok = window.confirm((student ? student.name : "이 학생") + " 학생을 삭제할까요? 스티커 기록도 함께 사라집니다.");
+      if (ok) deleteStudent(id);
+      return;
+    }
+    if (action === "close-modal") {
+      state.detailStudentId = null;
+      renderDetailModal();
+      return;
+    }
+    if (action === "cancel-sticker") {
+      if (state.detailStudentId) cancelSticker(state.detailStudentId, el.getAttribute("data-sticker"));
+      return;
+    }
+    if (action === "reset-student") {
+      var ok2 = window.confirm("이 학생의 스티커를 모두 리셋할까요?");
+      if (ok2 && state.detailStudentId) resetStudent(state.detailStudentId);
+      return;
+    }
+    if (action === "reset-all") {
+      var ok3 = window.confirm("전체 학생의 스티커를 모두 리셋할까요? 이 작업은 되돌릴 수 없습니다.");
+      if (ok3) resetAll();
+      return;
+    }
+    if (action === "export-json") {
+      exportJson();
+      return;
+    }
+    if (action === "trigger-import") {
+      document.getElementById("import-file-input").click();
+      return;
+    }
+  }
+
+  function handleAppChange(e) {
+    if (e.target && e.target.id === "sort-select") {
+      setSort(e.target.value);
+    }
+    if (e.target && e.target.id === "import-file-input") {
+      importJson(e.target.files[0]);
+      e.target.value = "";
+    }
+  }
+
+  function init() {
+    load();
+    document.addEventListener("click", handleAppClick);
+    document.addEventListener("change", handleAppChange);
+    document.getElementById("add-student-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var input = document.getElementById("student-name-input");
+      if (addStudent(input.value)) input.value = "";
+      input.focus();
+    });
+    document.getElementById("detail-modal-overlay").addEventListener("click", function (e) {
+      if (e.target.id === "detail-modal-overlay") {
+        state.detailStudentId = null;
+        renderDetailModal();
+      }
+    });
+    render();
+  }
+
+  // 테스트/자동화용 헬퍼
+  window.__addStudent = addStudent;
+  window.__giveSticker = giveSticker;
+  window.__cancelSticker = cancelSticker;
+  window.__deleteStudent = deleteStudent;
+  window.__resetStudent = resetStudent;
+  window.__resetAll = resetAll;
+  window.__setSort = setSort;
+  window.__openDetail = function (id) { state.detailStudentId = id; renderDetailModal(); };
+  window.__closeDetail = function () { state.detailStudentId = null; renderDetailModal(); };
+  window.__getState = function () { return JSON.parse(JSON.stringify(state)); };
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>

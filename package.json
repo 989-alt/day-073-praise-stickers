@@ -1,0 +1,13 @@
+{
+  "name": "day-073-praise-stickers",
+  "version": "1.0.0",
+  "description": "학급 칭찬 스티커 보드 - 100일 바이브코딩 Day 73",
+  "private": true,
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "http-server": "^14.1.1"
+  }
+}
